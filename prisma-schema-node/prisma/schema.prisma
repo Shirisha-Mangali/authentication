@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["core", "hsptl", "lab", "pharmacy","auth"]
+}
+
+model Doctor {
+  id           Int           @id @default(autoincrement())
+  name         String
+  departmentId Int
+  appointments Appointment[]
+  department   dept          @relation(fields: [departmentId], references: [id])
+  patients     Patient[]
+
+  @@map("doctor")
+  @@schema("hsptl")
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement())
+  name         String
+  doctorId     Int
+  appointments Appointment[]
+  doctor       Doctor        @relation(fields: [doctorId], references: [id])
+  labTests     LabTest[]
+
+  @@map("patient")
+  @@schema("hsptl")
+}
+
+model Appointment {
+  id        Int      @id @default(autoincrement())
+  doctorId  Int
+  patientId Int
+  date      DateTime
+  doctor    Doctor   @relation(fields: [doctorId], references: [id])
+  patient   Patient  @relation(fields: [patientId], references: [id],onDelete: Cascade)
+
+  @@map("appointment")
+  @@schema("hsptl")
+}
+
+model Medicine {
+  id    Int    @id @default(autoincrement())
+  name  String
+  stock Int
+  price Float
+
+  @@map("medicine")
+  @@schema("pharmacy")
+}
+
+model LabTest {
+  id        Int      @id @default(autoincrement())
+  patientId Int
+  type      String
+  result    String?
+  takenAt   DateTime @default(now())
+  patient   Patient  @relation(fields: [patientId], references: [id],onDelete: Cascade)
+
+  @@map("lab_test")
+  @@schema("lab")
+}
+
+model dept {
+  id      Int      @id @default(autoincrement())
+  deptName    String   @unique
+  doctors Doctor[]
+  @@map("department")
+  @@schema("core")
+}
+
+
+
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   @default("ADMIN")
+
+  refreshToken String?//refresh token
+
+  createdAt DateTime @default(now())
+
+  @@map("users")
+  @@schema("auth")
+}
